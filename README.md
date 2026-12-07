@@ -463,7 +463,13 @@ No other program on your machine is run (apart from `java`).
 Good to know:
 
 - There is no root and nothing is mounted. `sudo` is accepted and does
-  nothing. `tgzx` keeps each file's owner, mode and SELinux label itself:
+  nothing: `sudo cp a b` simply runs `cp a b`.
+  Why the samples still use `sudo`: many existing recipes were written to run
+  in a normal Linux shell, where the partition images were mounted and only
+  root could write into them, so every write had `sudo` in front. Keeping it
+  means those recipes run here unchanged, and the samples look like the
+  recipes you will find. In your own new scripts you can leave it out.
+  `tgzx` keeps each file's owner, mode and SELinux label itself:
   set them with `chown`, `chmod` and `chcon` like on a real file system.
 - `cp -a` keeps owner, mode and label of the source file; plain `cp` onto
   an existing file keeps the label of the file it replaces. New files need

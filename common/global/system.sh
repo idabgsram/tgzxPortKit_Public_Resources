@@ -9,7 +9,10 @@
 # bash. It looks and works like bash, but only a fixed set of commands exists
 # (cp, rm, mkdir, chmod, chown, chcon, sed, grep, cat, tee, echo, ...).
 # `sudo` is accepted and does nothing: there is no root and no mount, tgzx
-# keeps owners, modes and SELinux labels itself. Check a script with:
+# keeps owners, modes and SELinux labels itself. The sudo is kept only because
+# recipes written for a plain Linux shell (mounted images, root-only writes) use
+# it everywhere, so they run unchanged; new scripts may drop it.
+# Check a script with:
 #   tgzx sh --check common/global
 #
 
