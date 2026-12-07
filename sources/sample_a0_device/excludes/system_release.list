@@ -1,0 +1,7 @@
+# Exclude list of the source system partition, release builds.
+# Same as system.list, plus debugging tools users do not need.
+
+system/app/SampleMarketing
+system/priv-app/SampleStoreClient
+system/media/bootanimation.zip
+system/app/SampleDebugTools

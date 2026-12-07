@@ -1,9 +1,8 @@
 #!/system/bin/sh
-
 #
-# 2025 Guzram Android Project.
-# Created : 2025-05-25
+# tgzx-boot_enforcing.sh: installed as /system/bin/tgzx-boot.sh for build
+# types ending in "enforcing" (see common/global/system.sh).
+# It keeps SELinux enforcing.
 #
 
-# Set SELinux to Enforcing by Default
 setenforce 1

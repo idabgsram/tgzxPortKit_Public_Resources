@@ -1,0 +1,2 @@
+
+/(vendor|system/vendor)/bin/example_module\.sh u:object_r:vendor_example_module_exec:s0

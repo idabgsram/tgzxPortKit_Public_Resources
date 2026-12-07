@@ -1,27 +1,21 @@
-# Source ROM images
+# Source ROM firmware
 
-Drop the **source ROM's super.img** here (or the individual partition images
-if your ROM ships them separately).
+Put the source ROM's firmware here. Any of these works:
 
-Expected filename matches `SOURCE_IMAGE_FILE` in `../config`; for the sample
-that's `super.img`.
-
-If your source ships **per-partition** images instead (`system.img`,
-`system_ext.img`, `vendor.img`, etc.), drop them in and leave out
-`super.img` — the pipeline auto-detects which mode you're in.
-
-Example layout:
+- the file named in `SOURCE_IMAGE_FILE` (`../config`), for example
+  `super.img`. It can be a super image, a `payload.bin`, a firmware zip
+  (with a `super.img` or `payload.bin` inside) or a tar file (also a Samsung
+  AP `.tar.md5`, with lz4-packed images);
+- or the partition images themselves, named after the partitions:
+  `system.img`, `system_ext.img`, `product.img`, `vendor.img`, ...
+  (with `SOURCE_AB_SLOT=true`: `system_a.img`, ...). Sparse or raw, ext4 or
+  EROFS. Images placed here are used before the firmware file.
 
 ```
 images/
-├── super.img          ← preferred, single blob
-└── (or these 5 instead:)
-    ├── system.img
-    ├── system_ext.img
-    ├── product.img
-    ├── vendor.img
-    └── sample_region.img
+├── super.img          one firmware file ...
+└── system.img         ... or the partition images (these win)
 ```
 
-All of these are big and live in the root `.gitignore` — they won't be
-committed by accident.
+These files are large. The `.gitignore` at the top of the repository keeps
+`*.img` and other firmware files out of git.

@@ -1,0 +1,11 @@
+# example_module.rc: installed to /vendor/etc/init/ by install.sh.
+
+service vendor.example_module /vendor/bin/example_module.sh
+    class late_start
+    user root
+    group root
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start vendor.example_module

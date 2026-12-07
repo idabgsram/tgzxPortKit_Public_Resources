@@ -1,42 +1,48 @@
 # ============================================================================
-#  sample_a0_device — Source ROM config for the public sample
+#  sources/sample_a0_device/config
+#  Source ROM recipe: the ROM you port FROM.
 # ============================================================================
-#  This file describes the ROM you're porting FROM. It tells the pipeline
-#  which partitions to pull out of the stock super.img and how they're
-#  structured.
 #
-#  Same rules as the device config: KEY=value per line, '#' starts comments.
-#  The directory name (sources/sample_a0_device/) locks in the source name.
+#  Format: one KEY=VALUE per line, '#' starts a comment, lists are
+#  comma-separated. The folder name (sample_a0_device) is the name you type in
+#  `tgzx make sample_a0_device <device>`.
 # ============================================================================
 
-# Display name shown in the Build menu's Source dropdown.
+# Free text, for you (tgzx does not read it).
 SOURCE_NAME=Sample Android 0
 
-# Slot model of the SOURCE ROM, if true then it'll read *_a.img file (not the target device — that's in
-# base_devices/.../config).
-SOURCE_AB_SLOT=false
-
-# Source uses System-As-Root layout, copy from /system instead of / for the system folder.
-SOURCE_SYSTEM_AS_ROOT=true
-
-# The single super image that contains every dynamic partition. Put the
-# file at sources/sample_a0_device/images/<SOURCE_IMAGE_FILE>.
+# ── Where the source firmware is ────────────────────────────────────────────
+# A file in images/ that holds the partitions: a super image, a payload.bin,
+# a firmware zip, or a tar (also Samsung AP .tar.md5). Partition images placed
+# directly in images/ (for example images/system.img) are used first, so you
+# can also unpack the firmware yourself and leave this key as it is.
 SOURCE_IMAGE_FILE=super.img
 
-# ── Which partitions the pipeline reads from the source ─────────────────────
-# SOURCE_COPY_IMAGE   — these get CUT from source and layered on target.
-# SOURCE_EMBED_*      — these get merged INTO system (for OEM region/language
-#                       partitions that some ROMs ship as separate images).
-# SOURCE_MAKE_FILE    — the master list of every partition present inside
-#                       the source super.img. Add everything your source
-#                       actually has, even when you don't use it.
-SOURCE_COPY_IMAGE=product,system,system_ext
-SOURCE_EMBED_SYSTEM_IMAGE=sample_region
-SOURCE_MAKE_FILE=product,system,system_ext,vendor,sample_region
+# true when the source images carry slot names (system_a, product_a, ...).
+SOURCE_AB_SLOT=false
 
-# ── Optional extra partition size knobs ─────────────────────────────────────
-# Bump the computed partition size. Useful when scripts add a lot of new
-# files to a tight partition and the auto-calculated size overflows.
-#
-#   SOURCE_PARTITION_SYSTEM_EXTRA_SIZE=67108864   # +64 MB
-#   SOURCE_PARTITION_PRODUCT_EXTRA_SIZE=33554432  # +32 MB
+# true when the source system image is system-as-root (its files are under
+# /system inside the image). Almost every ROM since Android 10 is.
+SOURCE_SYSTEM_AS_ROOT=true
+
+# ── Which partitions to read ────────────────────────────────────────────────
+# Every source partition the build or your scripts need. The source system
+# must be here: tgzx reads its build.prop to learn the Android version.
+SOURCE_MAKE_FILE=product,system,system_ext,odm,vendor,sample_region
+
+# Partitions built from the SOURCE ROM (the system side). Each one starts as a
+# copy of the source image, then the scripts change it.
+SOURCE_COPY_IMAGE=product,system,system_ext
+
+# Source partitions merged into the root of the built system image, for ROMs
+# that keep region or carrier files in a separate partition (for example
+# /sample_region). Leave empty if your ROM has none.
+SOURCE_EMBED_SYSTEM_IMAGE=sample_region
+
+# Partitions made from scratch (empty), for scripts to fill. Rarely needed.
+#   SOURCE_CREATE_IMAGE=my_partition
+
+# ── Optional: extra space in ext4 images ────────────────────────────────────
+# Add bytes to the size tgzx computes, when your scripts add a lot of files:
+#   SOURCE_PARTITION_SYSTEM_EXTRA_SIZE=67108864    (+64 MiB)
+#   SOURCE_PARTITION_PRODUCT_EXTRA_SIZE=33554432   (+32 MiB)

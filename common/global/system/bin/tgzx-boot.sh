@@ -1,9 +1,8 @@
 #!/system/bin/sh
-
 #
-# 2025 Guzram Android Project.
-# Created : 2025-05-25
+# tgzx-boot.sh: runs on the PHONE at early boot (see tgzx-boot.rc).
+# This variant sets SELinux to permissive: handy while a port is new and
+# its policy still has gaps. Release builds should aim for enforcing.
 #
 
-# Set SELinux to Permissive
 setenforce 0

@@ -1,0 +1,10 @@
+
+; sources/sample_a0_device/sample_device/vendor/etc/selinux/sample_pair.cil
+; Appended to the vendor policy by vendor.sample_device.sh. Keep long policy
+; in a file like this one: easier to read and to compare than echo lines.
+; Find the rules a port needs in the phone's log: on a permissive build every
+; refused access shows as "avc: denied { <perm> } ... scontext=<domain>
+; tcontext=<type> tclass=<class>", which becomes
+;   (allow <domain> <type> (<class> (<perm>)))
+(allow hal_light_default sysfs_leds (dir (search)))
+(allow hal_light_default sysfs_leds (file (read write open getattr)))

@@ -1,23 +1,18 @@
-# Device images
+# Stock firmware of the phone
 
-Drop the target device's **stock factory images** here. The pipeline reads
-these to learn what the vendor partition looks like on the target device
-(needed so the ported ROM actually boots).
+Put your phone's stock firmware here, the same way as for a source ROM:
 
-Typical shopping list for a modern A/B phone (all raw / non-sparse):
+- the file named in `DEVICE_IMAGE_FILE` (`../config`), for example
+  `super.img` (a super image, `payload.bin`, firmware zip or tar);
+- or the partition images. This device is A/B (`DEVICE_AB_SLOT=true`), so
+  name them with the slot: `system_a.img`, `vendor_a.img`,
+  `vendor_dlkm_a.img`, `odm_dlkm_a.img`, `product_a.img`,
+  `system_ext_a.img`.
 
-| file                | purpose                               |
-|---------------------|---------------------------------------|
-| `vendor_a.img`      | vendor partition                      |
-| `vendor_dlkm_a.img` | vendor kernel module partition        |
-| `odm_dlkm_a.img`    | ODM kernel module partition           |
-| `system_a.img`      | only if you're also copying target system |
-| `super.img`         | super (legacy; will be auto-extracted)|
+Every partition in `DEVICE_MAKE_FILE` is looked up here.
 
-The suffix `_a` reflects the A slot when `DEVICE_AB_SLOT=true` in `../config`.
+To get the images from your phone, dump the super partition with a custom
+recovery, or use the stock firmware package of the exact build your phone
+runs. The vendor side must match the phone's boot image and kernel.
 
-If your source only has `super.img`, you can drop just that — the pipeline
-splits it into per-partition images automatically.
-
-> These files can be **huge** (GBs). They are listed in `.gitignore` at
-> the repo root so you don't accidentally commit them.
+These files are large and are kept out of git by the `.gitignore`.

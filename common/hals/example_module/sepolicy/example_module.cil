@@ -1,0 +1,24 @@
+
+; example_module: a vendor domain for /vendor/bin/example_module.sh.
+; A new domain needs a type for the process, a type for its file, the
+; attributes that make them a domain and a vendor executable, and a rule
+; that makes init switch to the domain when it starts the file.
+(type vendor_example_module)
+(roletype object_r vendor_example_module)
+(typeattributeset domain (vendor_example_module))
+(type vendor_example_module_exec)
+(roletype object_r vendor_example_module_exec)
+(typeattributeset exec_type (vendor_example_module_exec))
+(typeattributeset file_type (vendor_example_module_exec))
+(typeattributeset vendor_file_type (vendor_example_module_exec))
+(typetransition init vendor_example_module_exec process vendor_example_module)
+(allow init vendor_example_module_exec (file (read getattr map execute open)))
+(allow init vendor_example_module (process (transition)))
+(allow vendor_example_module vendor_example_module_exec (file (read getattr map execute entrypoint open)))
+; What the script itself does: run the vendor shell and toybox, set a prop.
+(allow vendor_example_module vendor_shell_exec (file (read getattr map execute open)))
+(allow vendor_example_module vendor_toolbox_exec (file (read getattr map execute execute_no_trans open)))
+(allow vendor_example_module property_socket (sock_file (write)))
+(allow vendor_example_module init (unix_stream_socket (connectto)))
+(allow vendor_example_module vendor_default_prop (property_service (set)))
+(allow vendor_example_module vendor_default_prop (file (read getattr map open)))

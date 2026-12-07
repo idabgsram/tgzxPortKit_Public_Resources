@@ -1,21 +1,19 @@
-# Exclude list for the sample_region partition.
+# Exclude list of the sample_region partition (debug builds).
 #
-# One path per line, relative to the partition root (so `etc/carrier.xml`
-# skips /sample_region/etc/carrier.xml). Lines starting with '#' are
-# comments; blank lines are ignored. Anything listed here is simply not
-# copied into the build image.
+# Files listed here are removed from the source partition BEFORE any script
+# runs. One path per line, relative to the top of the partition image:
+#   some/dir          removes the folder and everything in it
+#   some/dir/*        removes what is in the folder, keeps the folder
+#   some/file.xml     removes one file
+# Lines starting with '#' and blank lines are ignored. Missing paths are fine.
 #
-# Naming convention:
-#   <partition>.list         → applied for debug builds
-#   <partition>_release.list → applied for release builds
-#   <partition>_<custom>.list → applied for debug_<custom> / release_<custom>
-#
-# So the file for RELEASE builds on this same partition would be
-# `sample_region_release.list`.
+# Which list is used depends on the build type you give `tgzx make`:
+#   debug, debug_*      <partition>.list
+#   release, release_*  <partition>_release.list
+#   anything else       <partition>_<build type>.list
+# (In a device recipe's excludes/ folder the release rule is
+#  <partition>_<build type>.list too, e.g. vendor_release.list.)
 
-# Example: drop OEM carrier branding the sample ROM ships with
 etc/carrier/carrier-branding.xml
 etc/carrier/operator-logo.png
-
-# Example: wallpapers are huge and you want a leaner build
-media/wallpapers/oem/
+media/wallpapers/oem

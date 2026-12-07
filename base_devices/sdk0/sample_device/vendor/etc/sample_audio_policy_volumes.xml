@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made-up volume curve for the sample phone. vendor.sh writes it over
+     /vendor/etc/sample_audio_policy_volumes.xml when the stock vendor has
+     that file. -->
+<volumes>
+    <reference name="SAMPLE_SPEAKER_VOLUME_CURVE">
+        <point>1,-5800</point>
+        <point>33,-3400</point>
+        <point>66,-1700</point>
+        <point>100,0</point>
+    </reference>
+</volumes>

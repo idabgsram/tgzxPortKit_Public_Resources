@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made-up config file used only when sample_a0_device is built for
+     sample_device. system.sample_device.sh copies it to /system/etc/. -->
+<config>
+    <camera ids="0,1" />
+    <refresh_rates>60,120</refresh_rates>
+</config>

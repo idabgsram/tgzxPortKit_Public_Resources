@@ -1,0 +1,5 @@
+# Exclude list of the phone's stock vendor, debug builds: removed before the
+# scripts run. (Rules: see sources/sample_a0_device/excludes/sample_region.list.)
+# Example: a stock app the ported ROM does not use.
+
+app/SampleStockLauncherHelper

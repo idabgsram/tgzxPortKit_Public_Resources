@@ -1,8 +1,9 @@
-# Source+device pair overlay images.
+# Extra images for the release zip of sample_a0_device on sample_device.
 #
-# Runs alongside base_devices/.../release/dynamic_zip/config and layers
-# on top. Use this for images that depend on the SPECIFIC source ROM
-# (e.g. a boot.img that the source built from its own kernel).
+# Same format as base_devices/<sdk>/<device>/release/dynamic_zip/config:
+#   <file name>=<partition name>
+# with the files in an images/ folder next to this file. Use it for images
+# that belong to one source ROM + device pair, for example a boot image with
+# a kernel built for this ROM. Not used until that images/ folder exists.
 
-# Example:
-# boot_sample.img=boot
+boot_sample.img=boot

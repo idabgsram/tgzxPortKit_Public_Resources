@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made-up permissions file for the sample phone. system.sh copies it to
+     /system/etc/permissions/. A real one could declare a hardware feature
+     the phone has, so apps can see it. -->
+<permissions>
+    <feature name="android.hardware.sample_feature" />
+</permissions>

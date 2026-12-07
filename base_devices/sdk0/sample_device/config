@@ -1,77 +1,109 @@
 # ============================================================================
-#  sample_device — Device target config for the public sample
+#  base_devices/sdk0/sample_device/config
+#  Target device recipe: the phone you want to run the ported ROM on.
 # ============================================================================
 #
-#  This file is read once at the start of every build. Every KEY=value here
-#  becomes available to the rhai scripts via the DEVICE_* constants and drives
-#  what the pipeline does (which partitions to build, slot mode, output size,
-#  etc.). Comments start with '#' and blank lines are ignored.
+#  Format: one KEY=VALUE per line. Lines starting with '#' and blank lines are
+#  ignored. Lists are comma-separated (spaces around commas are fine).
 #
-#  The path of this file locks in three things:
-#    base_devices/
-#      sdk<N>/           ← Android SDK the target was baked against (SDK0 = fake)
-#        <codename>/     ← directory name == DEVICE_CODENAME used throughout
-#          config        ← THIS FILE
+#  Where this folder lives matters:
 #
-#  Change ANYTHING except the directory name with zero consequences — the
-#  codename is how tgzxPortKit V3 finds this device when you pick it in the UI.
+#    base_devices/sdk<N>/<device>/config
+#
+#    sdk<N>    N is the Android SDK level of the SOURCE ROM (the value of
+#              ro.build.version.sdk in the source system build.prop), for
+#              example sdk35 for Android 15 or sdk36 for Android 16.
+#              tgzx reads the source ROM first and then looks for the device
+#              in the matching sdk<N> folder. "sdk0" is a made-up level for
+#              this sample: rename the folder when you build a real ROM.
+#    <device>  the name you type in `tgzx make <rom> <device>`.
 # ============================================================================
 
-# ── Human-visible identity ──────────────────────────────────────────────────
-# Shown in the Build menu + stamped into the ported ROM's build.prop.
+# ── Names ───────────────────────────────────────────────────────────────────
+# Free text for you and your scripts. tgzx itself does not read these three.
 DEVICE_NAME=Sample Device
 DEVICE_CODE=SAMPLE_X0
-DEVICE_ASSERT_MODEL=SAMPLE_X0
 DEVICE_CHIPSET=sample_chipset
 
-# ── Vendor SDK version ──────────────────────────────────────────────────────
-# Vendor partition usually tracks ONE behind platform SDK (e.g. Android 16
-# platform on a vendor still built against Android 15). Set to 0 for the
-# fictional public sample so nothing real gets shadowed.
-# for example : Android 16 = DEVICE_VENDOR_SDK=36
+# Model names the release zip accepts (comma list). The zip checks
+# ro.product.model in recovery and refuses to flash on any other phone.
+DEVICE_ASSERT_MODEL=SAMPLE_X0,SAMPLE-X0
+
+# Vendor SDK level of the stock vendor (for your scripts; tgzx does not read it).
+# Example: a phone that shipped with Android 12 has DEVICE_VENDOR_SDK=31.
 DEVICE_VENDOR_SDK=0
 
-# ── Physical attributes used by patches ─────────────────────────────────────
+# LCD density of the panel (for your scripts, see system.sh).
 DEVICE_LCD_DENSITY=420
 
-# ── Slot model ──────────────────────────────────────────────────────────────
-# "true"  → A/B device (partitions get _a / _b suffix)
-# "false" → legacy single-slot device
+# ── Slots ───────────────────────────────────────────────────────────────────
+# true  = A/B phone: tgzx reads <partition>_a from the stock firmware and the
+#         super image it builds has _a and _b slots.
+# false = non-A/B phone.
 DEVICE_AB_SLOT=true
 
-# ── Super image ─────────────────────────────────────────────────────────────
-# Most modern devices pack all dynamic partitions into super.img. Older
-# legacy targets may not — flip this off and the pipeline skips lpmake.
-DEVICE_SUPER_IMAGE=true
+# ── Where the stock firmware is ─────────────────────────────────────────────
+# A file in images/ that holds the partitions: a super image, a payload.bin,
+# a zip or a tar (also Samsung .tar.md5). Partition images placed directly in
+# images/ (for example images/vendor_a.img) are used first.
 DEVICE_IMAGE_FILE=super.img
-# Maximum super partition size in bytes (check the stock ROM for your
-# device). The value below is 9 GiB, a common value for mid-range phones.
-DEVICE_SUPER_SIZE=9663676416
 
-# ── Partitions the pipeline can read the images ─────────────────────────────
-# Comma-separated, no spaces. Add/remove based on the device layout.
+# ── Which partitions to read from the stock firmware ────────────────────────
+# Every partition any of your device scripts (or DEVICE_USE_IMAGE) needs.
 DEVICE_MAKE_FILE=product,system,system_ext,vendor,vendor_dlkm,odm_dlkm
 
-# ── Partitions taken as-is from the target device images ────────────────────
-# Anything listed here is copied from base_devices/.../images/ untouched.
-# Handy for vendor/vendor_dlkm/odm_dlkm that you don't want to re-stage.
+# Partitions built from the PHONE's own image (the vendor side). They start as
+# a copy of the stock image, then the scripts change them.
+# A partition can not be both here and in the source's SOURCE_COPY_IMAGE.
 DEVICE_USE_IMAGE=vendor,vendor_dlkm,odm_dlkm
 
-# ── System-as-Root layout (Android 9+) ──────────────────────────────────────
+# true when the phone is system-as-root: the system image has the root folder
+# (/init, /system/...) and the build keeps the phone's root files with the
+# source ROM's /system inside. Needs "system" in DEVICE_MAKE_FILE.
 DEVICE_SYSTEM_AS_ROOT=true
 
-# ── Output filesystems ──────────────────────────────────────────────────────
-# Debug builds keep ext4 so you can mount/inspect easily. Release builds use
-# EROFS for smaller size + matches what the stock ROM ships.
+# ── Super partition ─────────────────────────────────────────────────────────
+# true = build a super.img for fastboot (debug builds, and super_zip).
+DEVICE_SUPER_IMAGE=true
+# Size of the phone's super partition, in bytes. Find it on the phone with
+#   adb shell cat /sys/class/block/$(basename $(readlink /dev/block/by-name/super))/size
+# (that prints 512-byte sectors: multiply by 512). 9 GiB here.
+DEVICE_SUPER_SIZE=9663676416
+
+# ── File systems of the built images ────────────────────────────────────────
+# debug builds: ext4 is easy to change on the phone while you test.
 DEVICE_IMAGE_OUTPUT_FILESYSTEM=ext4
+# release builds: erofs is smaller and read-only, like most stock ROMs.
+# (vendor_dlkm / odm_dlkm stay ext4 in both cases.)
 DEVICE_IMAGE_RELEASE_OUTPUT_FILESYSTEM=erofs
 
-# ── Release packaging mode ──────────────────────────────────────────────────
-#   dynamic_zip → flashable recovery-style OTA zip (edify + update-binary)
-#   super_zip   → raw super.img packed into a plain zip
+# ── Release package ─────────────────────────────────────────────────────────
+# What `tgzx make ... release` builds after the images:
+#   dynamic_zip  a flashable zip for a custom recovery. It uses
+#                common/global/release/dynamic_zip/ and the extras listed in
+#                release/dynamic_zip/config of this folder.
+#   super_zip    a plain zip of the output folder (images + super.img) plus
+#                the files in release/super_zip/ of this folder.
 DEVICE_BUILD_OUTPUT=dynamic_zip
 
-# ── Feature flags read by the rhai scripts ──────────────────────────────────
-# Scripts check DEVICE_CONFIG.contains("foo") to toggle behaviour per-device.
-# Use a comma list; empty is fine.
+# How the dynamic_zip stores the partition data:
+#   tbp  (default) compressed and encrypted with your key (`tgzx key init`).
+#        Only the updater inside the same zip can install it.
+#   br   plain brotli (.new.dat.br), no key needed.
+DEVICE_RELEASE_NEW_DATA_FORMAT=tbp
+
+# Which slot the dynamic_zip writes:
+#   auto (or empty) the updater writes the slot the phone is running.
+#   a or b          always that slot.
+DEVICE_RELEASE_TARGET_SLOT=auto
+
+# ── Optional: extra space in ext4 images ────────────────────────────────────
+# tgzx sizes each ext4 image from its content plus some spare room. If your
+# phone needs more free space in a partition, add bytes here:
+#   DEVICE_PARTITION_VENDOR_EXTRA_SIZE=67108864
+
+# ── Feature flags for your scripts ──────────────────────────────────────────
+# Free comma list. Every script gets it as its last argument, so a script can
+# switch parts on and off per device:
+#   if [[ $featureConfig == *demo_mode* ]]; then ... fi
 DEVICE_FEATURE_CONFIG=sample_feature,demo_mode

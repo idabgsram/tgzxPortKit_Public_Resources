@@ -1,23 +1,23 @@
-# ─── Partition images (huge, never commit) ─────────────────────────────────
-# Keep the directory structure but not the multi-gigabyte binary payload.
-**/images/*.img
-**/images/*.IMG
-**/images/*.sparse
-**/images/super.img
-**/images/**/*.img
-**/images/**/*.sparse
+# ─── Firmware and partition images (large, never commit) ───────────────────
+**/images/*
+!**/images/README.md
+*.img
+*.sparse
+*.bin
+*.tar
+*.tar.md5
+*.lz4
+*.zip
 
-# ─── Pipeline scratch + output ─────────────────────────────────────────────
-# tgzxPortKit V3 writes build artefacts under <project>/work/ at runtime. None
-# of that belongs in the sample repo.
-work/*
+# ─── tgzx work folder (inputs, workspaces, output, logs) ────────────────────
+work/
+out/
 
-# ─── Auto-generated SELinux fix store ──────────────────────────────────────
-# Written by the "Auto Fix SELinux" toggle in the Build menu. Keep it local
-# per-user so fixes for one user's source tree don't pollute everyone else.
-sources/**/selinux.*.rhai
+# ─── Keys: never commit a tbp key ──────────────────────────────────────────
+*.key
+tbp.key
 
-# ─── Editor / OS junk ──────────────────────────────────────────────────────
+# ─── Editor / OS files ──────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
 desktop.ini

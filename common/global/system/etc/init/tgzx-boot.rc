@@ -1,16 +1,12 @@
 #
-# tgzx-boot: runs once at post-fs-data time to apply the permissive/
-# enforcing SELinux decision + any other late-boot tweaks.
+# tgzx-boot.rc: installed to /system/etc/init/ by common/global/system.sh.
 #
-# Lives at /system/etc/init/tgzx-boot.rc → ends up auto-loaded by init.
+# init reads every .rc file in /system/etc/init at boot. This one runs
+# /system/bin/tgzx-boot.sh once, early in the boot, as root. The script's
+# SELinux label (update_engine_exec) makes it run in the update_engine
+# domain; the policy lines in common/global/system.sh allow it to change the
+# SELinux mode.
 #
 
-service tgzx-boot /system/bin/tgzx-boot.sh
-    class late_start
-    user root
-    group root
-    oneshot
-    seclabel u:r:su:s0
-
-on property:sys.boot_completed=1
-    start tgzx-boot
+on early-init
+    exec - root -- /system/bin/tgzx-boot.sh

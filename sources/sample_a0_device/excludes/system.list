@@ -1,0 +1,7 @@
+# Exclude list of the source system partition, debug builds.
+# The source system is system-as-root, so paths start with system/.
+# (See sample_region.list for the rules.)
+
+system/app/SampleMarketing
+system/priv-app/SampleStoreClient
+system/media/bootanimation.zip

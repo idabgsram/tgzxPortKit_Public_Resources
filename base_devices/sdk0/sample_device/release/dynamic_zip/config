@@ -1,12 +1,22 @@
-# filename-inside-images → partition name on device
+# Extra images for the release zip (DEVICE_BUILD_OUTPUT=dynamic_zip).
 #
-# Every entry here is copied into the OTA zip AS-IS and a matching
-# `package_extract_file("<filename>", "/dev/block/by-name/<partition>");`
-# line is appended to updater-script at build time. Use this for boot,
-# dtbo, firmware images, logo.img, etc. — anything that isn't part of
-# super.img.
+# Format: <file name>=<partition name on the phone>
 #
-# Place the actual files in release/dynamic_zip/images/.
+# Put the files in an images/ folder next to this file
+# (release/dynamic_zip/images/boot.img, ...). Everything in that folder is
+# copied into the zip, and each file listed here is written as it is to that
+# partition when the zip is flashed. Use it for images that are not in
+# super: boot, dtbo, vbmeta, ... Leave the partition name without _a/_b: the
+# updater picks the slot (see DEVICE_RELEASE_TARGET_SLOT in ../../config).
+#
+# Only put image files in images/: any other file there (a README, ...) ends
+# up in the zip too. This sample has no images/ folder, so this file is not
+# used yet.
+#
+# For a super_zip release (DEVICE_BUILD_OUTPUT=super_zip) the extras go into
+# release/super_zip/ instead: everything in that folder is added next to
+# the images and super.img (vbmeta images, the stock boot.img, a README.txt
+# with the fastboot commands, ...).
 
 boot.img=boot
 dtbo.img=dtbo
